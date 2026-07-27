@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#B23A2E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="Машина времени — проживи жизнь с 1960 по 2000 год">
+<title>Машина времени</title>
+<style>
+:root{
+  --paper:#F0E9DC; --paper2:#F7F2E7; --ink:#2E2A26; --ink2:#7A6E5E;
+  --line:#C9BCA4; --accent:#B23A2E; --accent2:#7FA8A2; --ok:#4E7A46; --warn:#B8791F;
+  --r:10px; --nav:64px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overflow-x:hidden;overscroll-behavior:none}
+body{
+  font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  background:var(--paper); color:var(--ink);
+  background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.014) 0 1px,transparent 1px 3px);
+  -webkit-user-select:none;user-select:none;touch-action:manipulation;
+  transition:background-color .5s,color .5s;
+}
+#app{min-height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;position:relative}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:600;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+
+/* ---------- HUD ---------- */
+#hud{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:2px solid var(--line);
+  padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px}
+.hud-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.hud-year{font-family:Georgia,serif;font-size:23px;font-weight:600;letter-spacing:.5px}
+.hud-age{font-size:13px;color:var(--ink2);margin-left:6px}
+.hud-status{font-size:12px;color:var(--ink2);text-align:right;max-width:45%}
+.ebar{height:9px;background:rgba(0,0,0,.09);border-radius:5px;overflow:hidden;margin:7px 0 5px}
+.ebar>i{display:block;height:100%;width:100%;background:var(--accent);transform-origin:left center;transition:transform .3s;will-change:transform}
+.hud-row{display:flex;gap:12px;font-size:13px;flex-wrap:wrap;align-items:center}
+.hud-row b{font-weight:600}
+.chip{font-size:11px;color:var(--ink2)}
+
+/* ---------- SCREEN ---------- */
+#screen{flex:1;padding:14px 12px calc(var(--nav) + env(safe-area-inset-bottom,0px) + 20px)}
+.sec-title{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink2);margin:20px 0 9px}
+.sec-title:first-child{margin-top:2px}
+
+.card{background:var(--paper2);border:1px solid var(--line);border-radius:var(--r);padding:13px 14px;margin-bottom:10px}
+.card.done{opacity:.5}
+.card.locked{opacity:.55}
+.c-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.c-tag{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--accent);font-weight:600}
+.c-cost{font-size:12px;color:var(--ink2);white-space:nowrap}
+.c-title{font-family:Georgia,serif;font-size:17px;margin:4px 0 5px;line-height:1.3}
+.c-text{font-size:14px;color:var(--ink2);line-height:1.5}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:11px}
+.opt{display:block;width:100%;text-align:left;padding:11px 13px;min-height:46px;
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--r);font-size:14.5px;line-height:1.4}
+.opt:active{background:var(--line)}
+.opt small{display:block;font-size:12px;color:var(--ink2);margin-top:3px}
+.opt:disabled{opacity:.4}
+
+.btn{display:block;width:100%;text-align:center;padding:14px;min-height:50px;background:var(--accent);color:var(--paper);
+  border-radius:var(--r);font-size:16px;font-weight:600;margin:12px 0}
+.btn:active{filter:brightness(.88)}
+.btn:disabled{background:var(--line);color:var(--ink2)}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn.sm{padding:10px;min-height:42px;font-size:14px;margin:6px 0}
+
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.stat{background:var(--paper2);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;min-width:0;overflow-wrap:anywhere}
+.stat i{display:block;font-style:normal;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--ink2)}
+.stat b{display:block;font-family:Georgia,serif;font-size:21px;font-weight:600;margin-top:3px;overflow-wrap:anywhere}
+.stat s{display:block;text-decoration:none;font-size:12px;color:var(--ink2);overflow-wrap:anywhere}
+
+/* ---------- LIFE LINE ---------- */
+.line{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:5px;margin-bottom:6px}
+.yr{aspect-ratio:1;border:1px solid var(--line);border-radius:5px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;font-size:10.5px;color:var(--ink2);background:var(--paper2);line-height:1.1}
+.yr.act{background:var(--accent);border-color:var(--accent);color:var(--paper);font-weight:600}
+.yr.cur{outline:2px solid var(--ink);outline-offset:1px}
+.yr.fut{opacity:.35}
+.yr em{font-style:normal;font-size:8px;opacity:.8}
+
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink2);flex-wrap:wrap;margin-bottom:4px}
+.legend span{display:flex;align-items:center;gap:5px}
+.sw{width:12px;height:12px;border-radius:3px;border:1px solid var(--line);display:inline-block}
+
+/* ---------- NAV ---------- */
+#nav{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;background:var(--paper);
+  border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);max-width:560px;margin:0 auto}
+#nav button{flex:1;padding:9px 2px;min-height:56px;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:3px;font-size:10.5px;color:var(--ink2)}
+#nav button.on{color:var(--accent);font-weight:600}
+#nav button:active{background:rgba(0,0,0,.05)}
+.ic{width:21px;height:21px;display:block}
+.ic path,.ic circle,.ic rect,.ic line{stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- MISC ---------- */
+.note{font-size:13px;color:var(--ink2);line-height:1.55;margin:8px 0}
+.hr{height:1px;background:var(--line);margin:16px 0;border:none}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.row .btn{margin:0;flex:1;min-width:120px}
+.pill{display:inline-block;font-size:11px;padding:3px 9px;border-radius:20px;border:1px solid var(--line);color:var(--ink2)}
+.pill.on{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.chap{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin-bottom:14px}
+.chap h4{font-family:Georgia,serif;font-size:15px;margin:0 0 3px;font-weight:600}
+.chap p{margin:0;font-size:13.5px;color:var(--ink2);line-height:1.55}
+.mem{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+.mem b{font-size:14px;font-weight:600}
+.mem s{text-decoration:none;display:block;font-size:12px;color:var(--ink2)}
+.mem u{text-decoration:none;font-family:Georgia,serif;font-size:13px;color:var(--accent);min-width:38px}
+input[type=number],input[type=text]{width:100%;padding:11px 12px;min-height:46px;font:inherit;
+  border:1px solid var(--line);border-radius:var(--r);background:var(--paper);color:var(--ink);-webkit-appearance:none}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 14px);
+  background:var(--ink);color:var(--paper);padding:11px 17px;border-radius:22px;font-size:13.5px;z-index:60;
+  max-width:88%;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+.center{text-align:center}
+.big{font-family:Georgia,serif;font-size:30px;font-weight:600;line-height:1.2;margin:10px 0}
+@media(max-width:340px){.grid2{grid-template-columns:1fr}.hud-year{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hud"></header>
+  <main id="screen"></main>
+  <nav id="nav"></nav>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   МАШИНА ВРЕМЕНИ — вертикальный срез
+   Архитектура: S (состояние) → системы логики → UISystem (рендер)
+   Ни один модуль логики не обращается к DOM.
+   ============================================================ */
+
+/* ---------- CONFIG ---------- */
+const CFG = {
+  Y0: 1960, Y1: 2000, SAVE_KEY: 'mv_save_v1', VER: 1,
+  EV_PER_YEAR: 5, ACTION_SLOTS: 2,
+  CLAIM_ENERGY: 6,
+  DECADES: [
+    {i:0, from:1960, to:1969, name:'1960-е', gold:50,  usd:0.9, dep:0.02, div:4,  claim:0,
+     paper:'#F0E9DC',paper2:'#F7F2E7',ink:'#2E2A26',ink2:'#7A6E5E',line:'#C9BCA4',accent:'#B23A2E',accent2:'#7FA8A2'},
+    {i:1, from:1970, to:1979, name:'1970-е', gold:80,  usd:0.8, dep:0.03, div:7,  claim:15,
+     paper:'#EFE3C8',paper2:'#F6EDD8',ink:'#3B2A18',ink2:'#7A5E36',line:'#C9A96E',accent:'#C97B3C',accent2:'#A8A055'},
+    {i:2, from:1980, to:1989, name:'1980-е', gold:130, usd:0.7, dep:0.04, div:12, claim:40,
+     paper:'#F2F0EA',paper2:'#FBFAF6',ink:'#232A33',ink2:'#5F6B7A',line:'#B9C2CC',accent:'#1E5FA8',accent2:'#C4342C'},
+    {i:3, from:1990, to:1999, name:'1990-е', gold:900, usd:24,  dep:0.09, div:40, claim:300,
+     paper:'#E7EAED',paper2:'#F4F6F8',ink:'#1A1A1A',ink2:'#5D6870',line:'#9AA5AE',accent:'#D93A7B',accent2:'#34B36B'},
+    {i:4, from:2000, to:2009, name:'2000-е', gold:1400,usd:28,  dep:0.07, div:70, claim:600,
+     paper:'#EEF1F3',paper2:'#F8FAFB',ink:'#1C2226',ink2:'#5A666E',line:'#A9B4BB',accent:'#2E7D8F',accent2:'#C58A2E'}
+  ],
+  REP:[[0,'Чертополох'],[20,'Трудяга'],[40,'Среднее звено'],[60,'Красавчег'],[80,'Мажор']],
+  CAREER:[[0,'Студент'],[20,'Молодой специалист'],[50,'Инженер'],[100,'Начальник отдела'],
+          [180,'Директор'],[300,'Предприниматель'],[500,'Крупный бизнесмен'],[800,'Олигарх']],
+  BIZ:[
+    {y:1970,lvl:1,name:'Мастерская',   cost:600,   inc:170,  risk:.06},
+    {y:1975,lvl:2,name:'Артель',       cost:2200,  inc:640,  risk:.07},
+    {y:1980,lvl:3,name:'Кооператив',   cost:7000,  inc:2100, risk:.09},
+    {y:1987,lvl:4,name:'Малое предприятие',cost:22000,inc:7000,risk:.11},
+    {y:1992,lvl:5,name:'Торговый дом', cost:90000, inc:31000,risk:.15},
+    {y:1996,lvl:6,name:'Холдинг',      cost:400000,inc:150000,risk:.18}
+  ]
+};
+
+/* ---------- ИСТОРИЯ 1960–2000 ---------- */
+const HIST = {
+1960:[['Сбит самолёт-разведчик U-2 над Свердловском','общество'],['Олимпиада в Риме','спорт'],['Открыт первый советский лазер','технологии']],
+1961:[['Юрий Гагарин — первый человек в космосе','технологии'],['Денежная реформа: рубль обменивают 10:1','общество'],['В Берлине возводят стену','общество']],
+1962:[['Карибский кризис: мир на грани войны','общество'],['Повышение цен на мясо и масло','общество'],['Первый групповой полёт «Востоков»','технологии']],
+1963:[['Валентина Терешкова — первая женщина в космосе','технологии'],['Убийство президента Кеннеди','общество'],['«Битлз» покоряют Британию','культура']],
+1964:[['Хрущёва сменяет Брежнев','общество'],['Олимпиада в Токио','спорт'],['Открыт памятник «Покорителям космоса»','культура']],
+1965:[['Косыгинская реформа: заводам дают самостоятельность','общество'],['«Война и мир» Бондарчука выходит на экраны','культура'],['Первый выход человека в открытый космос','технологии']],
+1966:[['«Луна-9» впервые мягко садится на Луну','технологии'],['Землетрясение разрушает Ташкент','общество'],['Сборная СССР — четвёртая на чемпионате мира','спорт']],
+1967:[['В эфир выходит Останкинская телебашня','технологии'],['Начинается строительство ВАЗа в Тольятти','общество'],['«Кавказская пленница» собирает рекордную кассу','культура']],
+1968:[['Пражская весна и ввод войск','общество'],['Первый полёт сверхзвукового Ту-144','технологии'],['«Бриллиантовая рука» снимается в Сочи','культура']],
+1969:[['Американцы высаживаются на Луну','технологии'],['Первая в мире стыковка пилотируемых кораблей','технологии'],['Конфликт на острове Даманский','общество']],
+1970:[['С конвейера сходит первый «Жигули»','технологии'],['«Луноход-1» едет по Луне','технологии'],['Столетие Ленина: страна в кумаче','общество']],
+1971:[['«Салют-1» — первая орбитальная станция','технологии'],['Гибель экипажа «Союза-11»','общество'],['Открыт Тольяттинский автозавод на полную мощность','общество']],
+1972:[['Суперсерия СССР — Канада по хоккею','спорт'],['Олимпиада в Мюнхене и трагедия','спорт'],['Спасский проигрывает Фишеру матч за корону','спорт']],
+1973:[['Нефтяной кризис переворачивает мировую экономику','общество'],['«Иван Васильевич меняет профессию»','культура'],['«Семнадцать мгновений весны» на экранах','культура']],
+1974:[['БАМ объявлен всесоюзной ударной стройкой','общество'],['Солженицына высылают из страны','общество'],['«Калина красная» Шукшина','культура']],
+1975:[['Стыковка «Союз» — «Аполлон»','технологии'],['Подписаны Хельсинкские соглашения','общество'],['«Зеркало» Тарковского','культура']],
+1976:[['«Ирония судьбы» становится народным фильмом','культура'],['Олимпиада в Монреале: СССР первый в медалях','спорт'],['Первый полёт Ил-86','технологии']],
+1977:[['Принята новая Конституция СССР','общество'],['«Мимино» выходит на экраны','культура'],['Взрывы в московском метро','общество']],
+1978:[['Чемпионат мира по футболу в Аргентине','спорт'],['Начат выпуск первых советских ЭВМ для дома','технологии'],['«Служебный роман» — фильм года','культура']],
+1979:[['Ввод советских войск в Афганистан','общество'],['«Место встречи изменить нельзя»','культура'],['Первая партия видеомагнитофонов в продаже','технологии']],
+1980:[['Олимпиада-80 в Москве','спорт'],['Умирает Владимир Высоцкий','культура'],['Западные страны бойкотируют Игры','общество']],
+1981:[['Первый полёт шаттла «Колумбия»','технологии'],['XXVI съезд партии','общество'],['«Москва слезам не верит» получает «Оскар»','культура']],
+1982:[['Умирает Леонид Брежнев','общество'],['Трагедия в Лужниках','спорт'],['Начинается «эпоха пышных похорон»','общество']],
+1983:[['Сбит южнокорейский «Боинг»','общество'],['В продаже появляются первые видеосалоны','культура'],['Резкое обострение холодной войны','общество']],
+1984:[['Бойкот Олимпиады в Лос-Анджелесе','спорт'],['Черненко у власти','общество'],['Школьная реформа: обучение с шести лет','общество']],
+1985:[['К власти приходит Михаил Горбачёв','общество'],['Начинается антиалкогольная кампания','общество'],['Фестиваль молодёжи и студентов в Москве','культура']],
+1986:[['Авария на Чернобыльской АЭС','общество'],['Закон об индивидуальной трудовой деятельности','общество'],['Гласность: печатают запрещённое','культура']],
+1987:[['Матиас Руст садится на Красной площади','общество'],['Первые кооперативные кафе','общество'],['«Асса» и рок выходят из подполья','культура']],
+1988:[['Принят закон о кооперации','общество'],['Землетрясение в Спитаке','общество'],['Олимпиада в Сеуле: последнее золото СССР','спорт']],
+1989:[['Вывод войск из Афганистана','общество'],['Падение Берлинской стены','общество'],['Первый Съезд народных депутатов','общество']],
+1990:[['Открывается первый «Макдоналдс» на Пушкинской','общество'],['Отменена 6-я статья Конституции','общество'],['Талоны на всё: пустые полки','общество']],
+1991:[['Августовский путч ГКЧП','общество'],['Распад Советского Союза','общество'],['Павловская денежная реформа','общество']],
+1992:[['Либерализация цен: гиперинфляция','общество'],['Начинается ваучерная приватизация','общество'],['Челноки везут товар из Турции и Китая','общество']],
+1993:[['Расстрел Белого дома','общество'],['МММ обещает 1000 процентов','общество'],['Новая Конституция России','общество']],
+1994:[['Крах МММ: миллионы вкладчиков','общество'],['«Чёрный вторник»: обвал рубля','общество'],['Начало войны в Чечне','общество']],
+1995:[['«Русское радио» и эпоха FM','культура'],['Первые сотовые телефоны в Москве','технологии'],['Убит Владислав Листьев','общество']],
+1996:[['Выборы: «Голосуй или проиграешь»','общество'],['Залоговые аукционы делят промышленность','общество'],['Каспаров проигрывает партию компьютеру','технологии']],
+1997:[['Объявлена деноминация рубля','общество'],['850-летие Москвы','культура'],['Первые интернет-кафе','технологии']],
+1998:[['Дефолт 17 августа: рубль обрушен','общество'],['Банки замораживают вклады','общество'],['Чемпионат мира во Франции','спорт']],
+1999:[['Ельцин уходит в отставку под Новый год','общество'],['Начинается интернет-бум','технологии'],['«Брат-2» снимается в Москве','культура']],
+2000:[['Владимир Путин избран президентом','общество'],['Гибель подводной лодки «Курск»','общество'],['Пожар на Останкинской башне','общество']]
+};
+
+/* ---------- ЛИЧНЫЕ СОБЫТИЯ ПО ВОЗРАСТУ ---------- */
+const LIFE = {
+ child:[
+  {t:'Двор',x:'Во дворе играют в казаки-разбойники до темноты.',a:['Бегать со всеми',{sila:2,health:1},'Сила растёт'],b:['Сидеть с книгой',{um:2},'Ум растёт']},
+  {t:'Первая книга',x:'Отец приносит из библиотеки толстую книгу с картинками.',a:['Читать её до дыр',{um:3},'Ум +3'],b:['Обменять на рогатку',{sila:2,rep:1},'Сила и уважение']},
+  {t:'Велосипед',x:'У соседа появился «Орлёнок». Он даёт прокатиться.',a:['Учиться ездить',{sila:2,health:1},'Тело крепнет'],b:['Смотреть и завидовать',{um:1},'Наблюдательность']},
+  {t:'Болезнь',x:'Ангина. Неделю нельзя выходить на улицу.',a:['Лежать и лечиться',{health:1},'Здоровье восстановлено'],b:['Сбежать гулять',{health:-1,sila:1,rep:1},'Рискованно']},
+  {t:'Школьная олимпиада',x:'Учительница предлагает поехать на районную олимпиаду.',a:['Готовиться',{um:4,rep:2},'Ум и репутация'],b:['Отказаться',{sila:1},'Больше времени во дворе']},
+  {t:'Первый рубль',x:'Бабушка дала рубль на мороженое.',a:['Потратить сразу',{health:1,rub:0},'Радость'],b:['Спрятать в коробку',{rub:3},'Первые накопления']}
+ ],
+ teen:[
+  {t:'Секция',x:'В спортшколу набирают группу.',a:['Записаться',{sila:5,health:1},'Сила +5'],b:['Идти в кружок радиотехники',{um:5},'Ум +5']},
+  {t:'Первая любовь',x:'Она сидит через два ряда и не смотрит в твою сторону.',a:['Подойти и заговорить',{rep:4,health:1},'Смелость запоминается',1],b:['Написать записку',{um:1,rep:1},'Осторожно']},
+  {t:'Магнитофон',x:'У одноклассника «Электроника» с записями Высоцкого.',a:['Переписать плёнку',{rep:3,rub:-5},'В компании ты свой'],b:['Копить на свой',{rub:10},'Терпение']},
+  {t:'Подработка',x:'Летом на почте нужны разносчики телеграмм.',a:['Работать всё лето',{rub:60,sila:2,career:3},'Первые свои деньги'],b:['Отдыхать',{health:1,um:1},'Лето есть лето']},
+  {t:'Драка',x:'На танцах задели твою компанию.',a:['Вступиться',{sila:3,rep:4,health:-1},'Уважение стоит синяков'],b:['Увести своих',{um:2,rep:-1},'Разумно, но не героически']},
+  {t:'Выпускной',x:'Впереди аттестат и выбор.',a:['Готовиться в институт',{um:6,career:4},'Дорога открыта',1],b:['Идти на завод',{rub:120,sila:3,career:3},'Своя копейка']}
+ ],
+ adult:[
+  {t:'Повышение',x:'Начальник предлагает участок побольше и ответственности тоже.',a:['Соглашаться',{career:12,rep:3,health:-1},'Карьера растёт'],b:['Остаться на своём',{health:2,um:2},'Спокойствие']},
+  {t:'Заочный институт',x:'Можно учиться без отрыва от работы.',a:['Поступить',{um:8,career:8,rub:-90},'Диплом даётся трудом',1],b:['Отложить учёбу',{health:1},'Времени и так нет']},
+  {t:'Дефицит',x:'Знакомый предлагает импортную вещь «через заднее крыльцо».',a:['Взять',{rep:4,rub:-160},'В компании заметят'],b:['Отказаться',{rep:-1,rub:0},'Честно и небогато']},
+  {t:'Отпуск',x:'Профсоюз даёт путёвку на юг.',a:['Поехать',{health:2,rep:2,rub:-120},'Море лечит'],b:['Сдать путёвку',{rub:90},'Деньги нужнее']},
+  {t:'Друг просит',x:'Старый товарищ просит в долг и обещает вернуть.',a:['Дать в долг',{rub:-250,rep:5},'Дружба дороже',1],b:['Отказать',{rep:-4},'Осадок останется']},
+  {t:'Гараж',x:'Освободилось место в гаражном кооперативе.',a:['Взять',{rub:-400,rep:3,career:4},'Своё место'],b:['Пройти мимо',{rub:0},'Обойдёмся']},
+  {t:'Здоровье',x:'Врач говорит: пора обратить внимание на сердце.',a:['Лечь на обследование',{health:2,rub:-60},'Здоровье важнее'],b:['Отложить',{health:-2,career:4},'Работа не ждёт']},
+  {t:'Свадьба',x:'Пора решать. Вас двое, и ответа ждут от тебя.',a:['Создать семью',{rep:6,health:1,rub:-500},'Жизнь меняется',1],b:['Подождать',{rub:0,rep:-2},'Свобода']}
+ ],
+ late:[
+  {t:'Партнёр',x:'Предлагают войти в дело третьим. Условия туманные.',a:['Войти',{rub:-3000,career:20,rep:4},'Риск есть риск'],b:['Отказаться',{um:3},'Осторожность']},
+  {t:'Кредит',x:'Банк готов дать под большой процент.',a:['Взять и вложить',{rub:5000,career:8},'Деньги в обороте'],b:['Обойтись своим',{rep:3},'Без долгов спокойнее']},
+  {t:'Иномарка',x:'Пригнали подержанную из Германии.',a:['Купить',{rub:-9000,rep:8,career:6},'Тебя видят',1],b:['Ездить на своей',{rub:0},'Не в машине счастье']},
+  {t:'Рэкет',x:'К твоему делу проявили нездоровый интерес.',a:['Платить',{rub:-4000,health:-1},'Спокойнее, но дороже'],b:['Идти в отказ',{health:-3,rep:6,career:8},'Опасно и громко']},
+  {t:'Дети выросли',x:'Сын спрашивает совета о будущем.',a:['Позвать в дело',{career:10,rep:5},'Продолжение',1],b:['Отпустить своей дорогой',{rep:4,health:1},'Своя жизнь',1]},
+  {t:'Старые друзья',x:'Одноклассники зовут на встречу выпускников.',a:['Поехать',{health:2,rep:4,um:1},'Люди из прошлого',1],b:['Остаться на работе',{career:6,health:-1},'Некогда']}
+ ]
+};
+
+/* ---------- STATE ---------- */
+let S = null;
+function freshState(sex,name){
+  return {
+    v:CFG.VER, seed:(Math.random()*1e9)|0, sex:sex||'m', name:name||'',
+    year:CFG.Y0, phase:'play',
+    um:4, sila:4, energy:0, health:5,
+    career:0, rep:10,
+    rub:0, usd:0, gold:0,
+    deposit:0, depSince:CFG.Y0, credit:0,
+    assets:{}, lived:{}, slots:0, incomeShown:false, decPool:{0:0,1:0,2:0,3:0,4:0},
+    biz:{lvl:0, name:null, income:0},
+    chapters:[], memories:[], log:[],
+    tab:'life', tmDec:0, ended:false,
+    stat:{eventsLived:0, eventsOffered:0, yearsClaimed:0}
+  };
+}
+
+/* ---------- RNG (детерминированный, seed в сейве) ---------- */
+const RNG = {
+  mix(a,b){let h=(a*73856093)^(b*19349663);h=Math.imul(h^(h>>>15),2246822507);h=Math.imul(h^(h>>>13),3266489909);return ((h^(h>>>16))>>>0)/4294967296;},
+  pick(arr,a,b){return arr[Math.floor(this.mix(a,b)*arr.length)%arr.length];},
+  shuffle(arr,a,b){const c=arr.slice();for(let i=c.length-1;i>0;i--){const j=Math.floor(this.mix(a,b+i)*(i+1));[c[i],c[j]]=[c[j],c[i]];}return c;}
+};
+
+/* ---------- TimeSystem ---------- */
+const TimeSystem = {
+  age(y){return (y===undefined?S.year:y)-CFG.Y0;},
+  decade(y){y=(y===undefined?S.year:y);for(let i=CFG.DECADES.length-1;i>=0;i--)if(y>=CFG.DECADES[i].from)return CFG.DECADES[i];return CFG.DECADES[0];},
+  decadeOf(y){return this.decade(y);},
+  isLast(){return S.year>=CFG.Y1;},
+  unlockedDecades(){const out=[];for(const d of CFG.DECADES){if(d.from<=S.year)out.push(d);}return out;},
+  advance(){ if(S.year<CFG.Y1){S.year++;S.slots=0;S.incomeShown=false;return true;} return false; }
+};
+
+/* ---------- Player ---------- */
+const Player = {
+  // Убывающая отдача: иначе Ум→Энергия→Ум даёт неограниченный разгон
+  energyMax(){return 30 + Math.round(Math.sqrt(S.um + S.sila)*3.5);},
+  refill(){const f=0.60+0.08*S.health;S.energy=Math.min(this.energyMax(),Math.round(this.energyMax()*f));},
+  canSpend(n){return S.energy>=n;},
+  spend(n){if(S.energy<n)return false;S.energy-=n;return true;},
+  repName(){let n=CFG.REP[0][1];for(const[t,v]of CFG.REP)if(S.rep>=t)n=v;return n;},
+  status(){
+    const a=TimeSystem.age();
+    if(a<7)return 'Дошкольник';
+    if(a<18)return 'Школьник';
+    let n=CFG.CAREER[0][1];for(const[t,v]of CFG.CAREER)if(S.career>=t)n=v;
+    if(S.biz.lvl>=5&&S.career>=500)n='Олигарх';
+    return n;
+  },
+  salary(){
+    const a=TimeSystem.age(), d=TimeSystem.decade();
+    if(a<14)return 3+d.i*2;
+    if(a<18)return 25+d.i*15;
+    const base=[140,220,300,4200,9000][d.i]||140;
+    return Math.round(base*(1+S.career/260));
+  },
+  efficiency(){return S.stat.eventsOffered?Math.round(S.stat.eventsLived/S.stat.eventsOffered*100):0;},
+  apply(fx){
+    for(const k in fx){
+      const v=fx[k];
+      if(k==='um')S.um=Math.max(1,S.um+v);
+      else if(k==='sila')S.sila=Math.max(1,S.sila+v);
+      else if(k==='health')S.health=Math.max(1,Math.min(5,S.health+v));
+      else if(k==='rep')S.rep=Math.max(0,Math.min(100,S.rep+v));
+      else if(k==='career')S.career=Math.max(0,S.career+v);
+      else if(k==='rub')S.rub=Math.max(0,S.rub+v);
+      else if(k==='usd')S.usd=Math.max(0,S.usd+v);
+      else if(k==='gold')S.gold=Math.max(0,S.gold+v);
+    }
+  }
+};
+
+/* ---------- EventSystem ---------- */
+const EventSystem = {
+  bracket(){const a=TimeSystem.age();return a<12?'child':a<18?'teen':a<32?'adult':'late';},
+  costFor(i){return [3,4,5,6,7][i]||5;},
+  // 5 событий года: реальная история + личные ситуации
+  build(year){
+    const out=[], h=HIST[year]||[], age=year-CFG.Y0;
+    const hs=RNG.shuffle(h,S.seed,year);
+    const nHist=Math.min(3,hs.length);
+    for(let i=0;i<nHist;i++){
+      const [title,cat]=hs[i];
+      out.push({
+        id:'h'+year+'_'+i, kind:'hist', cat, title,
+        text:this.frame(age),
+        cost:this.costFor(i),
+        opts:[
+          {label:'Участвовать',fx:this.histFx(cat,age,true),note:'Ты был там',mem:age>=7&&i===0,
+           ph:age<7?(title+' — так мне потом рассказывали')
+              :age<18?(title+' — об этом говорила вся школа')
+              :(title+' — я '+(S.sex==='f'?'была':'был')+' там')},
+          {label:'Наблюдать со стороны',fx:this.histFx(cat,age,false),note:'Ты это помнишь',
+           ph:title+' — я смотрел'+(S.sex==='f'?'а':'')+' со стороны'}
+        ]
+      });
+    }
+    const pool=RNG.shuffle(LIFE[this.bracket()],S.seed,year*7+1);
+    for(let i=nHist;i<CFG.EV_PER_YEAR;i++){
+      const p=pool[(i-nHist)%pool.length];
+      out.push({
+        id:'l'+year+'_'+i, kind:'life', cat:'личное', title:p.t, text:p.x,
+        cost:this.costFor(i),
+        opts:[
+          {label:p.a[0],fx:p.a[1],note:p.a[2],mem:!!p.a[3],ph:this.decided(p.t,p.a[0])},
+          {label:p.b[0],fx:p.b[1],note:p.b[2],mem:!!p.b[3],ph:this.decided(p.t,p.b[0])}
+        ]
+      });
+    }
+    return out;
+  },
+  // Метки вариантов — инфинитивы, поэтому «решил + инфинитив» даёт грамматичную фразу
+  decided(title,label){
+    return title+': '+(S.sex==='f'?'решила ':'решил ')+label.charAt(0).toLowerCase()+label.slice(1);
+  },
+  frame(age){
+    if(age<7)return 'Ты ещё мал. Об этом говорят взрослые за столом, и ты запоминаешь их лица.';
+    if(age<18)return 'Об этом говорит вся школа. Тебе кажется, что это происходит и с тобой.';
+    return 'Это происходит при тебе. Ты решаешь, быть внутри события или рядом с ним.';
+  },
+  histFx(cat,age,part){
+    const k=age<7?0.4:age<18?0.7:1;
+    const m=(o)=>{const r={};for(const q in o)r[q]=Math.round(o[q]*k)||(o[q]>0?1:0);return r;};
+    if(!part)return m({um:1,health:1});
+    if(cat==='технологии')return m({um:3,career:2});
+    if(cat==='спорт')return m({sila:3,health:1});
+    if(cat==='культура')return m({rep:3,um:1});
+    return m({rep:2,um:2});
+  },
+  livedIds(y){return S.lived[y||S.year]||[];},
+  isLived(id){return this.livedIds().indexOf(id)>=0;},
+  allLived(list){return list.every(e=>this.isLived(e.id));},
+  live(ev,optIdx){
+    if(this.isLived(ev.id))return {ok:false,msg:'Уже прожито'};
+    if(!Player.canSpend(ev.cost))return {ok:false,msg:'Не хватает энергии'};
+    Player.spend(ev.cost);
+    const o=ev.opts[optIdx];
+    Player.apply(o.fx);
+    (S.lived[S.year]=S.lived[S.year]||[]).push(ev.id);
+    S.stat.eventsLived++;
+    S.log.push({y:S.year,t:ev.title,c:o.label,ph:o.ph,kind:ev.kind});
+    if(S.log.length>240)S.log.splice(0,S.log.length-240); // держим сейв компактным
+    if(o.mem)AssetSystem.memory(S.year,ev.title,o.label);
+    return {ok:true,msg:o.note};
+  }
+};
+
+/* ---------- EconomySystem ---------- */
+const EconomySystem = {
+  goldRate(y){return TimeSystem.decade(y).gold;},
+  usdRate(y){return TimeSystem.decade(y).usd;},
+  worth(){
+    return Math.round(S.rub + S.deposit + S.gold*this.goldRate() + S.usd*this.usdRate()
+      + (S.biz.lvl?CFG.BIZ[S.biz.lvl-1].cost:0) - S.credit);
+  },
+  income(){
+    const d=TimeSystem.decade(), parts=[];
+    let sum=0;
+    const byDec=AssetSystem.dividendsByDecade();
+    let div=0;
+    for(const k in byDec){div+=byDec[k]; S.decPool[k]=(S.decPool[k]||0)+byDec[k];}
+    if(div>0){parts.push(['Дивиденды с активных лет',div]);sum+=div;}
+    const sal=Player.salary(); parts.push(['Доход по статусу «'+Player.status()+'»',sal]); sum+=sal;
+    if(S.deposit>0){const p=Math.round(S.deposit*d.dep);parts.push(['Проценты по вкладу',p]);S.deposit+=p;}
+    if(S.biz.lvl){const b=BusinessSystem.yearIncome();parts.push(['Доход от бизнеса «'+S.biz.name+'»',b]);sum+=b;}
+    if(S.credit>0){const pay=Math.min(S.credit,Math.round(S.credit*0.25));parts.push(['Платёж по кредиту',-pay]);sum-=pay;S.credit-=pay;}
+    S.rub=Math.max(0,S.rub+sum);
+    if(S.health===5){S.usd+=1;parts.push(['Бонус за отличное здоровье','+1 $']);}
+    if(S.year>CFG.Y0)S.rep=Math.max(0,S.rep-1); // канон: репутация имеет свойство падать
+    return parts;
+  },
+  buyEnergy(){ // канон: 1 доллар = 10 Дж
+    if(S.usd<1)return {ok:false,msg:'Нет долларов'};
+    if(S.energy>=Player.energyMax())return {ok:false,msg:'Энергия полна'};
+    S.usd--; S.energy=Math.min(Player.energyMax(),S.energy+10);
+    return {ok:true,msg:'+10 Дж за 1 доллар'};
+  },
+  buyGold(grams){
+    const r=this.goldRate(), c=Math.round(grams*r);
+    if(grams<=0)return {ok:false,msg:'Укажи количество'};
+    if(S.rub<c)return {ok:false,msg:'Не хватает рублей'};
+    S.rub-=c; S.gold+=grams;
+    return {ok:true,msg:'Куплено '+grams+' г по '+r+' ₽'};
+  },
+  sellGold(grams){
+    const r=this.goldRate();
+    if(grams<=0)return {ok:false,msg:'Укажи количество'};
+    if(S.gold<grams)return {ok:false,msg:'Столько золота нет'};
+    S.gold-=grams; S.rub+=Math.round(grams*r);
+    return {ok:true,msg:'Продано '+grams+' г по '+r+' ₽'};
+  },
+  buyUsd(n){
+    const r=this.usdRate(), c=Math.round(n*r*1.15);
+    if(n<=0)return {ok:false,msg:'Укажи количество'};
+    if(S.rub<c)return {ok:false,msg:'Не хватает рублей'};
+    S.rub-=c; S.usd+=n; return {ok:true,msg:'Куплено '+n+' $'};
+  },
+  sellUsd(n){
+    const r=this.usdRate();
+    if(n<=0||S.usd<n)return {ok:false,msg:'Столько долларов нет'};
+    S.usd-=n; S.rub+=Math.round(n*r*0.9); return {ok:true,msg:'Продано '+n+' $'};
+  }
+};
+
+/* ---------- BankSystem ---------- */
+const BankSystem = {
+  name(){return TimeSystem.decade().i<2?'Сберкасса':'Банк';},
+  rate(){return TimeSystem.decade().dep;},
+  deposit(n){
+    if(n<=0)return {ok:false,msg:'Укажи сумму'};
+    if(S.rub<n)return {ok:false,msg:'Не хватает рублей'};
+    S.rub-=n; S.deposit+=n; return {ok:true,msg:'На вкладе '+fmt(S.deposit)+' ₽'};
+  },
+  withdraw(n){
+    if(n<=0||S.deposit<n)return {ok:false,msg:'На вкладе столько нет'};
+    S.deposit-=n; S.rub+=n; return {ok:true,msg:'Снято '+fmt(n)+' ₽'};
+  },
+  creditLimit(){
+    if(TimeSystem.age()<18)return 0;
+    if(S.rep<40)return 0;
+    return Math.round((Player.salary()*2 + AssetSystem.count()*TimeSystem.decade().div*6)*(S.rep/50));
+  },
+  takeCredit(n){
+    if(TimeSystem.age()<18)return {ok:false,msg:'Кредит только с 18 лет'};
+    if(S.rep<40)return {ok:false,msg:'Нужна репутация «Среднее звено»'};
+    if(S.credit>0)return {ok:false,msg:'Сначала погаси текущий'};
+    const lim=this.creditLimit();
+    if(n<=0||n>lim)return {ok:false,msg:'Лимит: '+fmt(lim)+' ₽'};
+    S.rub+=n; S.credit=Math.round(n*1.4);
+    return {ok:true,msg:'Получено '+fmt(n)+' ₽. К возврату '+fmt(S.credit)};
+  },
+  repay(){
+    if(S.credit<=0)return {ok:false,msg:'Нет долга'};
+    const n=Math.min(S.rub,S.credit);
+    if(n<=0)return {ok:false,msg:'Нет рублей'};
+    S.rub-=n; S.credit-=n;
+    return {ok:true,msg:S.credit>0?'Осталось '+fmt(S.credit)+' ₽':'Кредит погашен'};
+  }
+};
+
+/* ---------- BusinessSystem ---------- */
+const BusinessSystem = {
+  available(){return CFG.BIZ.filter(b=>b.y<=S.year&&b.lvl===S.biz.lvl+1)[0]||null;},
+  tier(){const d=TimeSystem.decade().i;return d<=1?'малый':d===2?'средний':'крупный';},
+  open(){
+    const b=this.available();
+    if(!b)return {ok:false,msg:'Пока нечего открывать'};
+    if(TimeSystem.age()<16)return {ok:false,msg:'Рано. Нужно 16 лет'};
+    if(S.rub<b.cost)return {ok:false,msg:'Нужно '+fmt(b.cost)+' ₽'};
+    S.rub-=b.cost; S.biz={lvl:b.lvl,name:b.name,income:b.inc};
+    S.career+=14;
+    AssetSystem.memory(S.year,'«'+b.name+'»','Первое собственное дело');
+    return {ok:true,msg:'Открыто: '+b.name};
+  },
+  yearIncome(){
+    if(!S.biz.lvl)return 0;
+    const b=CFG.BIZ[S.biz.lvl-1];
+    const r=RNG.mix(S.seed+S.year,S.biz.lvl*31);
+    if(r<b.risk){
+      const loss=Math.round(b.inc*0.8);
+      S.log.push({y:S.year,t:'Кризис в деле',c:'Убыток '+fmt(loss)+' ₽'});
+      return -loss;
+    }
+    return Math.round(b.inc*(0.8+RNG.mix(S.year,S.seed)*0.5)*(1+S.career/500));
+  }
+};
+
+/* ---------- AssetSystem ---------- */
+const AssetSystem = {
+  claimCost(){return TimeSystem.decade().claim;},
+  count(){return Object.keys(S.assets).length;},
+  isActive(y){return !!S.assets[y];},
+  // Дивиденд платится по курсу ТЕКУЩЕЙ эпохи и растёт со «стажем» года.
+  yearDiv(y){
+    const cur=TimeSystem.decade().div;
+    return Math.round(cur*(1+(S.year-y)/50));
+  },
+  dividends(){
+    let sum=0;
+    for(const y in S.assets)sum+=this.yearDiv(+y);
+    return Math.round(sum);
+  },
+  // Канон: рубли, заработанные активными годами КОНКРЕТНОГО десятилетия,
+  // копятся отдельно и только ими можно купить золото по курсу той эпохи.
+  dividendsByDecade(){
+    const out={};
+    for(const y in S.assets){
+      const d=S.assets[y].dec;
+      out[d]=(out[d]||0)+this.yearDiv(+y);
+    }
+    return out;
+  },
+  claim(){
+    const y=S.year;
+    if(S.assets[y])return {ok:false,msg:'Год уже в активе'};
+    const evs=EventSystem.build(y);
+    if(!EventSystem.allLived(evs))return {ok:false,msg:'Сначала проживи все 5 событий'};
+    if(!Player.canSpend(CFG.CLAIM_ENERGY))return {ok:false,msg:'Нужно '+CFG.CLAIM_ENERGY+' Дж'};
+    const c=this.claimCost();
+    if(S.rub<c)return {ok:false,msg:'Нужно '+fmt(c)+' ₽'};
+    Player.spend(CFG.CLAIM_ENERGY); S.rub-=c;
+    const d=TimeSystem.decade(y);
+    S.assets[y]={div:d.div, dec:d.i, at:y};
+    S.rep=Math.min(100,S.rep+1); S.career+=2; S.stat.yearsClaimed++;
+    this.chapter(y);
+    return {ok:true,msg:y+' в активе. +'+d.div+' ₽ каждый год'};
+  },
+  memory(y,title,sub){ S.memories.push({y,t:title,s:sub}); },
+  // Селективность: глава пишет про одно-два событий, а не про все пять.
+  chapter(y){
+    const mine=S.log.filter(l=>l.y===y&&l.ph);
+    const age=y-CFG.Y0;
+    let head='Мне исполнилось '+plural(age,'год','года','лет')+'.';
+    if(age===0)head=S.sex==='f'?'Я родилась.':'Я родился.';
+    const life=mine.filter(l=>l.kind==='life'), hist=mine.filter(l=>l.kind==='hist');
+    const pickL=life.length?life[Math.floor(RNG.mix(S.seed+y,3)*life.length)]:null;
+    const pickH=hist.length?hist[Math.floor(RNG.mix(S.seed+y,7)*hist.length)]:null;
+    const parts=[];
+    if(pickH)parts.push(pickH.ph);
+    if(pickL)parts.push(pickL.ph);
+    const tail=parts.length?' '+parts.join('. ')+'.':' Год прошёл тихо, и вспомнить о нём почти нечего.';
+    S.chapters.push({y, age, text:head+tail});
+  }
+};
+
+/* ---------- TimeMachineSystem ---------- */
+const TimeMachineSystem = {
+  // Канон: возврат НЕ меняет прошлое. Только сбор и обмен по курсу той эпохи.
+  snapshot(dec){
+    const years=[]; let div=0;
+    for(const y in S.assets){const yy=+y;if(yy>=dec.from&&yy<=dec.to){years.push(yy);div+=AssetSystem.yearDiv(yy);}}
+    return {years:years.sort(), div, pool:Math.round(S.decPool[dec.i]||0), rate:dec.gold, usd:dec.usd};
+  },
+  visitable(){return TimeSystem.unlockedDecades().filter(d=>d.from<TimeSystem.decade().from);},
+  buyGoldAt(dec,grams){
+    const snap=this.snapshot(dec);
+    if(!snap.years.length)return {ok:false,msg:'В этом десятилетии нет твоих активных лет'};
+    if(grams<=0)return {ok:false,msg:'Укажи количество'};
+    const cost=Math.round(grams*dec.gold);
+    // Канон: покупка только за рубли, накопленные активными годами этого десятилетия
+    if(snap.pool<cost)return {ok:false,msg:'Копилка '+dec.name+': '+fmt(snap.pool)+' ₽. Нужно '+fmt(cost)};
+    if(S.rub<cost)return {ok:false,msg:'Не хватает наличных рублей'};
+    S.rub-=cost; S.decPool[dec.i]-=cost; S.gold+=grams;
+    return {ok:true,msg:'Куплено '+grams+' г по курсу '+dec.name+': '+fmt(dec.gold)+' ₽/г'};
+  }
+};
+
+/* ---------- SaveSystem (адаптер: сейчас localStorage) ---------- */
+const SaveSystem = {
+  driver:{
+    get(k){try{return localStorage.getItem(k);}catch(e){return null;}},
+    set(k,v){try{localStorage.setItem(k,v);return true;}catch(e){return false;}},
+    del(k){try{localStorage.removeItem(k);}catch(e){}}
+  },
+  save(){ if(!S)return false; return this.driver.set(CFG.SAVE_KEY,JSON.stringify(S)); },
+  load(){
+    const raw=this.driver.get(CFG.SAVE_KEY); if(!raw)return null;
+    try{
+      const o=JSON.parse(raw);
+      if(!o||o.v!==CFG.VER)return null;
+      const base=freshState(o.sex,o.name);
+      return Object.assign(base,o);
+    }catch(e){return null;}
+  },
+  has(){return !!this.driver.get(CFG.SAVE_KEY);},
+  wipe(){this.driver.del(CFG.SAVE_KEY);}
+};
+
+/* ---------- HELPERS ---------- */
+function fmt(n){n=Math.round(n||0);return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');}
+function plural(n,a,b,c){const m=n%100,k=n%10;return n+' '+(m>=11&&m<=14?c:k===1?a:(k>=2&&k<=4)?b:c);}
+function ageStr(n){return n===0?'первый год':plural(n,'год','года','лет');}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function icon(p){return '<svg class="ic" viewBox="0 0 24 24">'+p+'</svg>';}
+
+/* ---------- UISystem ---------- */
+const UI = {
+  el:{}, toastT:0,
+  init(){
+    this.el.hud=document.getElementById('hud');
+    this.el.screen=document.getElementById('screen');
+    this.el.nav=document.getElementById('nav');
+    this.el.toast=document.getElementById('toast');
+    document.addEventListener('click',e=>{
+      const t=e.target.closest('[data-a]'); if(!t)return;
+      e.preventDefault(); Engine.action(t.dataset.a,t.dataset.p,t.dataset.q);
+    },{passive:false});
+    let x0=0,y0=0;
+    document.addEventListener('touchstart',e=>{if(e.touches.length===1){x0=e.touches[0].clientX;y0=e.touches[0].clientY;}},{passive:true});
+    document.addEventListener('touchend',e=>{
+      if(!S||S.phase!=='play')return;
+      const t=e.changedTouches[0]; const dx=t.clientX-x0, dy=t.clientY-y0;
+      if(Math.abs(dx)>70&&Math.abs(dy)<50){
+        const tabs=['life','assets','money','biz','tm'];
+        let i=tabs.indexOf(S.tab); i=dx<0?Math.min(tabs.length-1,i+1):Math.max(0,i-1);
+        if(tabs[i]!==S.tab){S.tab=tabs[i];UI.render();}
+      }
+    },{passive:true});
+  },
+  theme(){
+    const d=TimeSystem.decade(), r=document.documentElement.style;
+    r.setProperty('--paper',d.paper); r.setProperty('--paper2',d.paper2);
+    r.setProperty('--ink',d.ink); r.setProperty('--ink2',d.ink2);
+    r.setProperty('--line',d.line); r.setProperty('--accent',d.accent); r.setProperty('--accent2',d.accent2);
+    const m=document.querySelector('meta[name=theme-color]'); if(m)m.setAttribute('content',d.accent);
+  },
+  toast(msg){
+    const t=this.el.toast; t.textContent=msg; t.classList.add('on');
+    clearTimeout(this.toastT); this.toastT=setTimeout(()=>t.classList.remove('on'),1900);
+  },
+  render(toTop){
+    if(!S){this.renderMenu();return;}
+    if(S.phase==='end'){this.theme();this.el.hud.innerHTML='';this.el.nav.innerHTML='';this.el.screen.innerHTML=this.vEnd();window.scrollTo(0,0);return;}
+    this.theme(); this.renderHUD(); this.renderNav();
+    const v={life:this.vLife,assets:this.vAssets,money:this.vMoney,biz:this.vBiz,tm:this.vTM}[S.tab]||this.vLife;
+    const y=window.pageYOffset;
+    this.el.screen.innerHTML=v.call(this);
+    if(toTop)window.scrollTo(0,0); else window.scrollTo(0,y);
+  },
+  renderMenu(){
+    this.el.hud.innerHTML=''; this.el.nav.innerHTML='';
+    const has=SaveSystem.has();
+    this.el.screen.innerHTML=
+      '<div class="center" style="padding-top:8vh">'+
+      '<div class="chip">1960 — 2000</div>'+
+      '<h1 class="big">Машина времени</h1>'+
+      '<p class="note">Ты родишься в 1960 году и проживёшь сорок лет. Каждый прожитый год останется твоим и будет приносить доход до конца жизни. Прошлое нельзя переписать — в него можно только вернуться.</p>'+
+      '</div>'+
+      '<div class="hr"></div>'+
+      '<div class="sec-title">Кто ты</div>'+
+      '<div class="row" style="margin-bottom:10px">'+
+        '<button class="btn sm alt" data-a="sex" data-p="m" id="sexm">Мужчина</button>'+
+        '<button class="btn sm alt" data-a="sex" data-p="f" id="sexf">Женщина</button>'+
+      '</div>'+
+      '<input type="text" id="nameIn" placeholder="Имя (необязательно)" maxlength="20">'+
+      '<button class="btn" data-a="new">Начать жизнь</button>'+
+      (has?'<button class="btn alt" data-a="cont">Продолжить сохранённую</button>':'')+
+      '<p class="note center" style="margin-top:18px">Прототип. Вертикальный срез игрового цикла.</p>';
+    this._sex=this._sex||'m'; this.markSex();
+  },
+  markSex(){
+    const a=document.getElementById('sexm'), b=document.getElementById('sexf');
+    if(!a||!b)return;
+    [a,b].forEach(x=>{x.style.background='transparent';x.style.color='var(--ink)';});
+    const on=this._sex==='m'?a:b; on.style.background='var(--accent)'; on.style.color='var(--paper)';
+  },
+  renderHUD(){
+    const max=Player.energyMax(), pc=Math.round(S.energy/max*1000)/1000;
+    this.el.hud.innerHTML=
+      '<div class="hud-top">'+
+        '<div><span class="hud-year">'+S.year+'</span><span class="hud-age">· '+ageStr(TimeSystem.age())+'</span></div>'+
+        '<div class="hud-status">'+esc(Player.status())+'<br><span class="chip">'+esc(Player.repName())+'</span></div>'+
+      '</div>'+
+      '<div class="ebar"><i style="transform:scaleX('+pc+')"></i></div>'+
+      '<div class="hud-row">'+
+        '<span><b>'+S.energy+'</b>/'+max+' Дж</span>'+
+        '<span><b>'+fmt(S.rub)+'</b> ₽</span>'+
+        (S.usd?'<span><b>'+fmt(S.usd)+'</b> $</span>':'')+
+        (S.gold?'<span><b>'+fmt(S.gold)+'</b> г</span>':'')+
+        '<span class="chip">♥ '+S.health+'/5</span>'+
+      '</div>';
+  },
+  renderNav(){
+    const tabs=[
+      ['life','Жизнь','<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/>'],
+      ['assets','Активы','<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>'],
+      ['money','Финансы','<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10h5M9.5 14h5"/>'],
+      ['biz','Бизнес','<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3"/>'],
+      ['tm','Машина','<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>']
+    ];
+    this.el.nav.innerHTML=tabs.map(([k,n,p])=>
+      '<button data-a="tab" data-p="'+k+'" class="'+(S.tab===k?'on':'')+'">'+icon(p)+'<span>'+n+'</span></button>').join('');
+  },
+
+  /* ---- ЖИЗНЬ ---- */
+  vLife(){
+    const evs=EventSystem.build(S.year);
+    const all=EventSystem.allLived(evs);
+    const claimed=AssetSystem.isActive(S.year);
+    let h='';
+
+    if(!S.incomeShown){
+      h+='<div class="card"><div class="c-tag">Начало года</div>'+
+         '<div class="c-title">'+S.year+' год</div>'+
+         '<div class="c-text">Ты просыпаешься. Энергия восстановлена по состоянию здоровья.</div>'+
+         '<button class="btn" data-a="income">Получить доход за год</button></div>';
+      return h;
+    }
+
+    h+='<div class="sec-title">События года — прожито '+EventSystem.livedIds().length+' из 5</div>';
+    for(const e of evs){
+      const done=EventSystem.isLived(e.id);
+      h+='<div class="card'+(done?' done':'')+'">'+
+        '<div class="c-head"><span class="c-tag">'+esc(e.cat)+'</span><span class="c-cost">'+e.cost+' Дж</span></div>'+
+        '<div class="c-title">'+esc(e.title)+'</div>'+
+        '<div class="c-text">'+esc(e.text)+'</div>';
+      if(!done){
+        h+='<div class="opts">'+e.opts.map((o,i)=>
+          '<button class="opt" data-a="ev" data-p="'+e.id+'" data-q="'+i+'"'+(Player.canSpend(e.cost)?'':' disabled')+'>'+
+          esc(o.label)+'<small>'+esc(o.note)+'</small></button>').join('')+'</div>';
+      }
+      h+='</div>';
+    }
+
+    const need=(claimed?0:CFG.CLAIM_ENERGY)+evs.filter(e=>!EventSystem.isLived(e.id)).reduce((s,e)=>s+e.cost,0);
+    h+='<div class="sec-title">Действия года — свободно '+(CFG.ACTION_SLOTS-S.slots)+' из '+CFG.ACTION_SLOTS+'</div>';
+    if(need>0)h+='<p class="note" style="margin-top:-2px">Чтобы дожить год и занести его в актив, нужно оставить <b>'+need+' Дж</b>. Свободно сверх этого: <b>'+Math.max(0,S.energy-need)+' Дж</b>.</p>';
+    const acts=[
+      ['study','Учиться',  'Ум +'+(2+TimeSystem.decade().i),'7 Дж'+(TimeSystem.age()>=18?' · 40 ₽':''),7],
+      ['sport','Спорт',    'Сила +'+(2+TimeSystem.decade().i),'7 Дж',7],
+      ['rest', 'Отдых',    'Здоровье +1','5 Дж',5],
+      ['work', 'Подработка','Рубли +'+fmt(Math.round(Player.salary()*0.4)),'9 Дж',9]
+    ];
+    h+='<div class="grid2">'+acts.map(([k,n,d,c,e])=>
+      '<button class="stat" data-a="act" data-p="'+k+'" style="text-align:left"'+
+      ((S.slots>=CFG.ACTION_SLOTS||!Player.canSpend(e))?' disabled':'')+'>'+
+      '<i>'+c+'</i><b style="font-size:17px">'+n+'</b><s>'+d+'</s></button>').join('')+'</div>';
+
+    h+='<div class="hr"></div>';
+    if(claimed){
+      h+='<div class="card"><div class="c-title">'+S.year+' — в активе</div>'+
+         '<div class="c-text">Этот год теперь твой навсегда и приносит '+TimeSystem.decade().div+' ₽ каждый год.</div></div>';
+      h+='<button class="btn" data-a="next">'+(TimeSystem.isLast()?'Подвести итог жизни':'Перейти в '+(S.year+1)+' год')+'</button>';
+    }else{
+      const cost=AssetSystem.claimCost();
+      const noE=S.energy<CFG.CLAIM_ENERGY, noR=S.rub<cost;
+      const can=all&&!noE&&!noR;
+      let why='Занести в актив';
+      if(!all)why='Прожиты не все события';
+      else if(noE)why='Не хватает '+(CFG.CLAIM_ENERGY-S.energy)+' Дж';
+      else if(noR)why='Не хватает '+fmt(cost-S.rub)+' ₽';
+      h+='<div class="card'+(can?'':' locked')+'">'+
+        '<div class="c-tag">Итог года</div><div class="c-title">Занести '+S.year+' в актив</div>'+
+        '<div class="c-text">'+(all
+          ? 'Год прожит полностью. Занеси его в актив — он будет приносить доход каждый следующий год до конца жизни.'
+          : 'Чтобы год стал твоим, нужно прожить все пять его событий. Непрожитый год уходит навсегда.')+'</div>'+
+        '<div class="c-text" style="margin-top:7px"><b>'+CFG.CLAIM_ENERGY+' Дж'+(cost?' · '+fmt(cost)+' ₽':'')+'</b></div>'+
+        '<button class="btn" data-a="claim"'+(can?'':' disabled')+'>'+why+'</button></div>';
+      h+='<button class="btn alt" data-a="next">'+(TimeSystem.isLast()?'Закончить, не занося год':'Пропустить год и жить дальше')+'</button>';
+    }
+    return h;
+  },
+
+  /* ---- АКТИВЫ ---- */
+  vAssets(){
+    let h='<div class="sec-title">Линия жизни</div>';
+    h+='<div class="legend">'+
+       '<span><i class="sw" style="background:var(--accent);border-color:var(--accent)"></i>в активе</span>'+
+       '<span><i class="sw" style="background:var(--paper2)"></i>прожит, не занесён</span>'+
+       '<span><i class="sw" style="background:var(--paper2);opacity:.35"></i>впереди</span></div>';
+    h+='<div class="line">';
+    for(let y=CFG.Y0;y<=CFG.Y1;y++){
+      const cls=['yr'];
+      if(AssetSystem.isActive(y))cls.push('act');
+      if(y===S.year)cls.push('cur');
+      if(y>S.year)cls.push('fut');
+      h+='<div class="'+cls.join(' ')+'"><span>'+String(y).slice(2)+'</span><em>'+(y-CFG.Y0)+'</em></div>';
+    }
+    h+='</div>';
+    h+='<div class="grid2" style="margin-top:14px">'+
+      '<div class="stat"><i>Лет в активе</i><b>'+AssetSystem.count()+'</b><s>из '+(S.year-CFG.Y0+1)+' прожитых</s></div>'+
+      '<div class="stat"><i>Доход с активов</i><b>'+fmt(AssetSystem.dividends())+' ₽</b><s>каждый год</s></div>'+
+      '</div>';
+
+    h+='<div class="sec-title">Параметры</div><div class="grid2">'+
+      '<div class="stat"><i>Ум</i><b>'+S.um+'</b><s>IQ</s></div>'+
+      '<div class="stat"><i>Сила</i><b>'+S.sila+'</b><s>Ньютоны</s></div>'+
+      '<div class="stat"><i>Здоровье</i><b>'+S.health+'/5</b><s>скорость восстановления</s></div>'+
+      '<div class="stat"><i>Энергия</i><b>'+Player.energyMax()+'</b><s>предел шкалы</s></div>'+
+      '<div class="stat"><i>Карьера</i><b>'+S.career+'</b><s>'+esc(Player.status())+'</s></div>'+
+      '<div class="stat"><i>Репутация</i><b>'+S.rep+'</b><s>'+esc(Player.repName())+'</s></div>'+
+      '<div class="stat"><i>Благосостояние</i><b>'+fmt(EconomySystem.worth())+'</b><s>рублей всего</s></div>'+
+      '<div class="stat"><i>Эффективность</i><b>'+Player.efficiency()+'%</b><s>прожито от возможного</s></div>'+
+      '</div>';
+
+    if(S.memories.length){
+      h+='<div class="sec-title">Воспоминания</div>';
+      h+=S.memories.slice().reverse().slice(0,14).map(m=>
+        '<div class="mem"><u>'+m.y+'</u><div><b>'+esc(m.t)+'</b><s>'+esc(m.s)+'</s></div></div>').join('');
+    }
+    if(S.chapters.length){
+      h+='<div class="sec-title">Книга жизни</div>';
+      h+=S.chapters.slice().reverse().slice(0,10).map(c=>
+        '<div class="chap"><h4>'+c.y+'</h4><p>'+esc(c.text)+'</p></div>').join('');
+    }
+    h+='<div class="hr"></div><button class="btn alt" data-a="reset">Начать жизнь заново</button>';
+    return h;
+  },
+
+  /* ---- ФИНАНСЫ ---- */
+  vMoney(){
+    const d=TimeSystem.decade();
+    let h='<div class="grid2">'+
+      '<div class="stat"><i>Рубли</i><b>'+fmt(S.rub)+'</b><s>наличные</s></div>'+
+      '<div class="stat"><i>Доллары</i><b>'+fmt(S.usd)+'</b><s>курс '+d.usd+' ₽</s></div>'+
+      '<div class="stat"><i>Золото</i><b>'+fmt(S.gold)+' г</b><s>курс '+fmt(d.gold)+' ₽/г</s></div>'+
+      '<div class="stat"><i>Вклад</i><b>'+fmt(S.deposit)+'</b><s>'+Math.round(d.dep*100)+'% годовых</s></div>'+
+      '</div>';
+
+    h+='<div class="sec-title">Энергия за доллары</div>'+
+      '<div class="card"><div class="c-text">Канонический курс: 1 доллар = 10 Дж.</div>'+
+      '<button class="btn sm" data-a="buyE"'+(S.usd<1?' disabled':'')+'>Купить 10 Дж за 1 $</button></div>';
+
+    h+='<div class="sec-title">Обмен</div><div class="card">'+
+      '<div class="c-text">Золото переносится между десятилетиями и меняет цену вместе с эпохой. Купленное дёшево сегодня может стоить состояние через двадцать лет.</div>'+
+      '<input type="number" id="gAmt" placeholder="Граммы золота" inputmode="numeric" style="margin-top:9px">'+
+      '<div class="row" style="margin-top:8px">'+
+        '<button class="btn sm" data-a="gbuy">Купить золото</button>'+
+        '<button class="btn sm alt" data-a="gsell">Продать</button></div>'+
+      '<input type="number" id="uAmt" placeholder="Доллары" inputmode="numeric" style="margin-top:12px">'+
+      '<div class="row" style="margin-top:8px">'+
+        '<button class="btn sm" data-a="ubuy">Купить $</button>'+
+        '<button class="btn sm alt" data-a="usell">Продать $</button></div></div>';
+
+    h+='<div class="sec-title">'+BankSystem.name()+'</div><div class="card">'+
+      '<div class="c-text">Ставка по вкладу в '+d.name+': '+Math.round(d.dep*100)+'% годовых.</div>'+
+      '<input type="number" id="dAmt" placeholder="Сумма в рублях" inputmode="numeric" style="margin-top:9px">'+
+      '<div class="row" style="margin-top:8px">'+
+        '<button class="btn sm" data-a="dep">Положить</button>'+
+        '<button class="btn sm alt" data-a="wd">Снять</button></div></div>';
+
+    const lim=BankSystem.creditLimit();
+    h+='<div class="card">'+
+      '<div class="c-title" style="font-size:15px">Кредит</div>'+
+      (S.credit>0
+        ? '<div class="c-text">Долг: <b>'+fmt(S.credit)+' ₽</b>. Каждый год списывается четверть из доходов.</div>'+
+          '<button class="btn sm" data-a="repay">Погасить досрочно</button>'
+        : (lim>0
+          ? '<div class="c-text">Доступно до <b>'+fmt(lim)+' ₽</b>. К возврату — 140% суммы.</div>'+
+            '<input type="number" id="cAmt" placeholder="Сумма кредита" inputmode="numeric" style="margin-top:9px">'+
+            '<button class="btn sm" data-a="credit">Взять кредит</button>'
+          : '<div class="c-text">Нужны 18 лет и репутация не ниже «Среднее звено». Сейчас: '+esc(Player.repName())+'.</div>'))+
+      '</div>';
+    return h;
+  },
+
+  /* ---- БИЗНЕС ---- */
+  vBiz(){
+    const nxt=BusinessSystem.available();
+    let h='';
+    if(S.biz.lvl){
+      const b=CFG.BIZ[S.biz.lvl-1];
+      h+='<div class="card"><div class="c-tag">'+BusinessSystem.tier()+' бизнес</div>'+
+        '<div class="c-title">'+esc(S.biz.name)+'</div>'+
+        '<div class="c-text">Уровень '+S.biz.lvl+' из '+CFG.BIZ.length+'. Базовый доход '+fmt(b.inc)+' ₽ в год. Риск кризиса '+Math.round(b.risk*100)+'% ежегодно.</div></div>';
+    }else{
+      h+='<div class="card"><div class="c-title">Своего дела пока нет</div>'+
+        '<div class="c-text">Первую мастерскую можно открыть с 1970 года. Дальше дело растёт вместе с эпохой: малое — в семидесятых, среднее — в восьмидесятых, крупное — в девяностых.</div></div>';
+    }
+    h+='<div class="sec-title">Следующая ступень</div>';
+    if(nxt){
+      const ok=S.rub>=nxt.cost&&TimeSystem.age()>=16;
+      h+='<div class="card'+(ok?'':' locked')+'"><div class="c-head">'+
+        '<span class="c-tag">с '+nxt.y+' года</span><span class="c-cost">'+fmt(nxt.cost)+' ₽</span></div>'+
+        '<div class="c-title">'+esc(nxt.name)+'</div>'+
+        '<div class="c-text">Доход около '+fmt(nxt.inc)+' ₽ в год. Риск '+Math.round(nxt.risk*100)+'%. Карьера +14.</div>'+
+        '<button class="btn" data-a="biz"'+(ok?'':' disabled')+'>'+(TimeSystem.age()<16?'Нужно 16 лет':(S.rub>=nxt.cost?'Открыть':'Не хватает '+fmt(nxt.cost-S.rub)+' ₽'))+'</button></div>';
+    }else{
+      const fut=CFG.BIZ.filter(b=>b.lvl===S.biz.lvl+1)[0];
+      h+='<div class="card locked"><div class="c-text">'+(fut
+        ? 'Следующая ступень — «'+esc(fut.name)+'» — станет доступна в '+fut.y+' году.'
+        : 'Ты прошёл всю деловую лестницу. Дальше только масштаб.')+'</div></div>';
+    }
+    h+='<div class="sec-title">Лестница</div>';
+    h+=CFG.BIZ.map(b=>{
+      const st=S.biz.lvl>=b.lvl?'✓ пройдено':(b.y<=S.year?'доступно':'с '+b.y);
+      return '<div class="card'+(S.biz.lvl>=b.lvl?' done':(b.y<=S.year?'':' locked'))+'" style="margin-bottom:7px">'+
+        '<div class="c-head"><b style="font-family:Georgia,serif">'+esc(b.name)+'</b><span class="c-cost">'+st+'</span></div>'+
+        '<div class="c-text">'+fmt(b.cost)+' ₽ → '+fmt(b.inc)+' ₽/год</div></div>';
+    }).join('');
+    return h;
+  },
+
+  /* ---- МАШИНА ВРЕМЕНИ ---- */
+  vTM(){
+    const past=TimeMachineSystem.visitable();
+    let h='<div class="card"><div class="c-title">Машина времени</div>'+
+      '<div class="c-text">Прошлое нельзя переписать. В него можно вернуться — увидеть, каким ты был, собрать то, что оно тебе платит, и купить золото по курсу той эпохи. Золото поедет с тобой обратно.</div></div>';
+    if(!past.length){
+      h+='<div class="card locked"><div class="c-text">Пока некуда возвращаться. Проживи первое десятилетие до конца.</div></div>';
+      return h;
+    }
+    h+='<div class="sec-title">Прожитые десятилетия</div>';
+    h+='<div class="row" style="margin-bottom:12px">'+past.map((d,i)=>
+      '<button class="pill'+(S.tmDec===d.i?' on':'')+'" data-a="tmdec" data-p="'+d.i+'" style="padding:9px 15px;min-height:40px">'+d.name+'</button>').join('')+'</div>';
+    const dec=past.find(d=>d.i===S.tmDec)||past[past.length-1];
+    const sn=TimeMachineSystem.snapshot(dec);
+    const now=TimeSystem.decade();
+    h+='<div class="grid2">'+
+      '<div class="stat"><i>Твоих лет в '+dec.name+'</i><b>'+sn.years.length+'</b><s>'+(sn.years.length?sn.years.join(', '):'ни одного')+'</s></div>'+
+      '<div class="stat"><i>Платят в год</i><b>'+fmt(sn.div)+' ₽</b><s>входит в общий доход</s></div>'+
+      '<div class="stat"><i>Курс золота тогда</i><b>'+fmt(dec.gold)+'</b><s>₽ за грамм</s></div>'+
+      '<div class="stat"><i>Курс сейчас</i><b>'+fmt(now.gold)+'</b><s>'+(now.gold>dec.gold?'выгодно продавать':'выгодно покупать')+'</s></div>'+
+      '</div>';
+    h+='<div class="card" style="margin-top:12px"><div class="c-title" style="font-size:15px">Купить золото по курсу '+dec.name+'</div>'+
+      '<div class="c-text">'+(sn.years.length
+        ? 'Купить можно только на то, что заработали твои активные годы этого десятилетия. Копилка '+dec.name+': <b>'+fmt(sn.pool)+' ₽</b>. Курс тогда '+fmt(dec.gold)+' ₽/г, сегодня '+fmt(now.gold)+' ₽/г.'
+        : 'Недоступно: в этом десятилетии нет ни одного занесённого в актив года.')+'</div>'+
+      '<input type="number" id="tmAmt" placeholder="Граммы" inputmode="numeric" style="margin-top:9px">'+
+      '<button class="btn sm" data-a="tmbuy"'+(sn.years.length?'':' disabled')+'>Купить в прошлом</button></div>';
+    const ch=S.chapters.filter(c=>c.y>=dec.from&&c.y<=dec.to);
+    if(ch.length){
+      h+='<div class="sec-title">Каким ты был</div>';
+      h+=ch.map(c=>'<div class="chap"><h4>'+c.y+'</h4><p>'+esc(c.text)+'</p></div>').join('');
+    }
+    return h;
+  },
+
+  /* ---- ФИНАЛ ---- */
+  vEnd(){
+    const n=AssetSystem.count(), worth=EconomySystem.worth();
+    let verdict;
+    if(n>=35&&worth>200000)verdict='Ты прожил её полно и вышел из неё богатым. Мало кому удаётся и то и другое.';
+    else if(n>=30)verdict='Ты прожил почти каждый свой год до конца. Денег могло быть больше — памяти уже нет куда.';
+    else if(worth>200000)verdict='Ты выиграл в деньгах. Часть лет прошла мимо, и их уже не вернуть.';
+    else if(n<15)verdict='Много лет прошло, пока ты был занят чем-то другим. Так тоже бывает.';
+    else verdict='Обычная жизнь, прожитая своими руками. Их большинство, и они не хуже.';
+    let h='<div class="center" style="padding-top:6vh">'+
+      '<div class="chip">1960 — 2000</div>'+
+      '<h1 class="big">'+(S.name?esc(S.name):'Твоя жизнь')+'</h1>'+
+      '<p class="note">'+esc(verdict)+'</p></div>';
+    h+='<div class="grid2">'+
+      '<div class="stat"><i>Лет в активе</i><b>'+n+'</b><s>из 41</s></div>'+
+      '<div class="stat"><i>Благосостояние</i><b>'+fmt(worth)+'</b><s>рублей</s></div>'+
+      '<div class="stat"><i>Карьера</i><b>'+esc(Player.status())+'</b><s>'+S.career+' очков</s></div>'+
+      '<div class="stat"><i>Репутация</i><b>'+esc(Player.repName())+'</b><s>'+S.rep+' из 100</s></div>'+
+      '<div class="stat"><i>Ум / Сила</i><b>'+S.um+' / '+S.sila+'</b><s>к концу пути</s></div>'+
+      '<div class="stat"><i>Эффективность</i><b>'+Player.efficiency()+'%</b><s>прожито от возможного</s></div>'+
+      '</div>';
+    h+='<div class="sec-title">Линия жизни</div><div class="line">';
+    for(let y=CFG.Y0;y<=CFG.Y1;y++)
+      h+='<div class="yr'+(AssetSystem.isActive(y)?' act':'')+'"><span>'+String(y).slice(2)+'</span></div>';
+    h+='</div>';
+    if(S.memories.length){
+      h+='<div class="sec-title">Что ты запомнил</div>';
+      h+=S.memories.map(m=>'<div class="mem"><u>'+m.y+'</u><div><b>'+esc(m.t)+'</b><s>'+esc(m.s)+'</s></div></div>').join('');
+    }
+    h+='<div class="sec-title">Книга жизни</div>';
+    h+=S.chapters.map(c=>'<div class="chap"><h4>'+c.y+'</h4><p>'+esc(c.text)+'</p></div>').join('');
+    h+='<button class="btn" data-a="restart" style="margin-top:22px">Прожить другую жизнь</button>';
+    h+='<p class="note center">Первая жизнь останется в сохранении, пока ты не начнёшь новую.</p>';
+    return h;
+  }
+};
+
+/* ---------- GameEngine ---------- */
+const Engine = {
+  start(sex,name){ S=freshState(sex,name); Player.refill(); UI.render(); SaveSystem.save(); },
+  cont(){ const l=SaveSystem.load(); if(!l){UI.toast('Сохранение не найдено');return;} S=l; UI.render(); },
+  num(id){ const el=document.getElementById(id); const v=el?parseInt(el.value,10):0; return isNaN(v)?0:Math.max(0,v); },
+  res(r){ if(r&&r.msg)UI.toast(r.msg); UI.render(); SaveSystem.save(); },
+
+  action(a,p,q){
+    if(a==='sex'){UI._sex=p;UI.markSex();return;}
+    if(a==='new'){
+      const el=document.getElementById('nameIn');
+      this.start(UI._sex||'m',el?el.value.trim():''); return;
+    }
+    if(a==='cont'){this.cont();return;}
+    if(a==='restart'){SaveSystem.wipe();S=null;UI._sex='m';UI.render();return;}
+    if(!S)return;
+
+    switch(a){
+      case 'tab': S.tab=p; UI.render(true); return;
+      case 'reset': if(confirm('Стереть сохранение и начать заново?')){SaveSystem.wipe();S=null;UI._sex='m';UI.render(true);} return;
+
+      case 'income': {
+        const parts=EconomySystem.income();
+        S.incomeShown=true;
+        S.stat.eventsOffered+=CFG.EV_PER_YEAR;
+        const txt=parts.map(x=>x[0]+': '+(typeof x[1]==='number'?(x[1]>0?'+':'')+fmt(x[1])+' ₽':x[1])).join(' · ');
+        UI.toast(txt.length>90?txt.slice(0,88)+'…':txt);
+        UI.render(); SaveSystem.save(); return;
+      }
+
+      case 'ev': {
+        const ev=EventSystem.build(S.year).find(e=>e.id===p);
+        if(!ev)return;
+        this.res(EventSystem.live(ev,+q)); return;
+      }
+
+      case 'act': {
+        if(S.slots>=CFG.ACTION_SLOTS){UI.toast('Слоты года закончились');return;}
+        const d=TimeSystem.decade().i;
+        let cost=0,fx=null,msg='';
+        if(p==='study'){cost=7;const fee=TimeSystem.age()>=18?40:0;
+          if(S.rub<fee){UI.toast('Нужно '+fee+' ₽');return;}
+          fx={um:2+d,career:2,rub:-fee};msg='Ум +'+(2+d);}
+        else if(p==='sport'){cost=7;fx={sila:2+d,health:0};msg='Сила +'+(2+d);}
+        else if(p==='rest'){cost=5;fx={health:1};msg=S.health>=5?'Здоровье и так отличное':'Здоровье +1';}
+        else if(p==='work'){cost=9;const g=Math.round(Player.salary()*0.4);fx={rub:g,career:1};msg='+'+fmt(g)+' ₽';}
+        if(!Player.canSpend(cost)){UI.toast('Не хватает энергии');return;}
+        Player.spend(cost); Player.apply(fx); S.slots++;
+        this.res({msg}); return;
+      }
+
+      case 'claim': this.res(AssetSystem.claim()); return;
+
+      case 'next': {
+        if(TimeSystem.isLast()){S.phase='end';S.ended=true;UI.render(true);SaveSystem.save();return;}
+        TimeSystem.advance(); Player.refill(); S.tab='life';
+        UI.render(true); SaveSystem.save(); return;
+      }
+
+      case 'buyE':  this.res(EconomySystem.buyEnergy()); return;
+      case 'gbuy':  this.res(EconomySystem.buyGold(this.num('gAmt'))); return;
+      case 'gsell': this.res(EconomySystem.sellGold(this.num('gAmt'))); return;
+      case 'ubuy':  this.res(EconomySystem.buyUsd(this.num('uAmt'))); return;
+      case 'usell': this.res(EconomySystem.sellUsd(this.num('uAmt'))); return;
+      case 'dep':   this.res(BankSystem.deposit(this.num('dAmt'))); return;
+      case 'wd':    this.res(BankSystem.withdraw(this.num('dAmt'))); return;
+      case 'credit':this.res(BankSystem.takeCredit(this.num('cAmt'))); return;
+      case 'repay': this.res(BankSystem.repay()); return;
+      case 'biz':   this.res(BusinessSystem.open()); return;
+      case 'tmdec': S.tmDec=+p; UI.render(); return;
+      case 'tmbuy': {
+        const dec=CFG.DECADES.find(d=>d.i===S.tmDec);
+        this.res(TimeMachineSystem.buyGoldAt(dec,this.num('tmAmt'))); return;
+      }
+    }
+  }
+};
+
+/* ---------- PWA (структура; sw.js подключается при наличии) ---------- */
+const PWA = {
+  manifest(){
+    return {name:'Машина времени',short_name:'Машина времени',start_url:'./index.html',
+      display:'standalone',orientation:'portrait',background_color:'#F0E9DC',theme_color:'#B23A2E',
+      icons:[{src:'icon-192.png',sizes:'192x192',type:'image/png'},{src:'icon-512.png',sizes:'512x512',type:'image/png'}]};
+  },
+  init(){
+    try{
+      const blob=new Blob([JSON.stringify(this.manifest())],{type:'application/manifest+json'});
+      const link=document.createElement('link');
+      link.rel='manifest'; link.href=URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    }catch(e){}
+    // Service worker регистрируется только при http(s) и наличии файла — в file:// молча пропускается
+    if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
+      navigator.serviceWorker.register('sw.js').catch(()=>{});
+    }
+  }
+};
+
+/* ---------- BOOT ---------- */
+(function boot(){
+  UI.init(); PWA.init();
+  const l=SaveSystem.load();
+  if(l){S=l;}
+  UI.render();
+  window.addEventListener('pagehide',()=>SaveSystem.save());
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)SaveSystem.save();});
+  window.MV={S:()=>S,Engine,SaveSystem,CFG}; // отладочный доступ
+})();
+</script>
+</body>
+</html>
